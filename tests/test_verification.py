@@ -451,3 +451,46 @@ def test_reject_invalid_status_type():
 
     with pytest.raises(ValueError):
         validate_experiment_record(record)
+
+def test_validate_gpu_metrics():
+    from src.verification.engine import validate_metrics
+
+    metrics = {
+        "accuracy": 0.9,
+        "flops": 1000,
+        "generated_tokens": 200,
+        "gpu_seconds": 12.5,
+        "peak_vram_mb": 2048
+    }
+
+    validate_metrics(metrics)
+
+def test_reject_negative_gpu_seconds():
+    import pytest
+    from src.verification.engine import validate_metrics
+
+    metrics = {
+        "accuracy": 0.9,
+        "flops": 1000,
+        "generated_tokens": 200,
+        "gpu_seconds": -5,
+        "peak_vram_mb": 2048
+    }
+
+    with pytest.raises(ValueError):
+        validate_metrics(metrics)
+
+def test_reject_negative_peak_vram():
+    import pytest
+    from src.verification.engine import validate_metrics
+
+    metrics = {
+        "accuracy": 0.9,
+        "flops": 1000,
+        "generated_tokens": 200,
+        "gpu_seconds": 12.5,
+        "peak_vram_mb": -100
+    }
+
+    with pytest.raises(ValueError):
+        validate_metrics(metrics)

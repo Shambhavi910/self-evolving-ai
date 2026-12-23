@@ -44,10 +44,14 @@ def evaluate_answers(predictions: list[str], expected_answers: list[str]) -> dic
         "accuracy": accuracy
     }
 
+
 def validate_metrics(metrics: dict) -> None:
-    """Validate accuracy, FLOPs, and generated token metrics."""
+    """Validate evaluation and optional GPU performance metrics."""
 
     required_keys = {"accuracy", "flops", "generated_tokens"}
+
+    if not isinstance(metrics, dict):
+        raise ValueError("Metrics must be a dictionary.")
 
     if not required_keys.issubset(metrics):
         raise ValueError("Missing required evaluation metrics.")
@@ -73,6 +77,26 @@ def validate_metrics(metrics: dict) -> None:
 
     if tokens < 0:
         raise ValueError("Generated tokens cannot be negative.")
+
+    # Validate optional GPU metrics
+    gpu_seconds = metrics.get("gpu_seconds")
+
+    if gpu_seconds is not None:
+        if not isinstance(gpu_seconds, (int, float)) or isinstance(gpu_seconds, bool):
+            raise ValueError("GPU seconds must be a number.")
+
+        if not math.isfinite(gpu_seconds) or gpu_seconds < 0:
+            raise ValueError("GPU seconds must be finite and non-negative.")
+
+    peak_vram_mb = metrics.get("peak_vram_mb")
+
+    if peak_vram_mb is not None:
+        if not isinstance(peak_vram_mb, (int, float)) or isinstance(peak_vram_mb, bool):
+            raise ValueError("Peak VRAM must be a number.")
+
+        if not math.isfinite(peak_vram_mb) or peak_vram_mb < 0:
+            raise ValueError("Peak VRAM must be finite and non-negative.")
+
 
 def compare_configurations(baseline: dict, candidate: dict) -> dict:
     """Compare candidate performance against the stable baseline."""
@@ -257,3 +281,4 @@ def validate_experiment_record(record: dict) -> None:
         raise ValueError("Invalid experiment status.")
 
     validate_metrics(record["metrics"])
+
