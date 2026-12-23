@@ -1,0 +1,47 @@
+# Evolutionary Discovery Engine (8.3) settings
+discovery_version: 1
+
+# null = use the seed from baseline_policy.yaml
+seed: null
+
+# Population (NSGA-II style, mu + lambda)
+population_size: 12
+offspring_per_generation: 6
+
+# Search budget (Section 11.5: budgets must be explicitly controlled)
+max_generations: 10
+max_evaluations: 60          # real evaluations; gated-out candidates do not count
+max_proposal_attempts: 60    # per generation, to find new candidates that pass the gate
+
+# Variation operators. Probabilities adapt to which operator produces survivors.
+operator_probabilities:
+  mutation: 0.6
+  crossover: 0.3
+  immigrant: 0.1             # fresh random candidates, keeps diversity
+adaptive_operators: true
+operator_probability_floor: 0.1
+mutation_rate: null          # null = 1 / number_of_genes
+mutation_sigma: 0.15         # step size in normalised [0, 1] gene space
+null_toggle_prob: 0.2        # chance to switch early exit on/off when mutated
+tournament_size: 2
+
+# Objectives (Section 7.2). Metric names match the Verification Engine.
+objectives:
+  - {metric: accuracy, goal: max}
+  - {metric: flops, goal: min}
+
+# Constraint (Section 7.1): accuracy must stay within this margin of the baseline.
+# Keep equal to accuracy_margin in configs/cost_gate.yaml.
+accuracy_metric: accuracy
+accuracy_margin: 0.02
+
+# Metric added up as the cumulative search cost C_evolution (FR-15).
+# Must be the total FLOPs spent evaluating a candidate.
+search_cost_metric: flops
+
+# LLM-guided proposals (Section 6.3). 0 = off.
+llm_every_n_generations: 0
+llm_max_proposals: 3
+
+# Versioned JSON logs and checkpoints are written to <output_dir>/<run_id>/
+output_dir: results/discovery

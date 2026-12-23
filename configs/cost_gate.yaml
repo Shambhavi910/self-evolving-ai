@@ -1,0 +1,38 @@
+# Q3 Cost Gate settings
+cost_gate_version: 1
+
+# Profile in baseline_policy.yaml whose recorded runs are the reference cost/accuracy.
+baseline_profile: default
+
+# Deployment horizon N for break-even and net savings (Section 16).
+horizon_executions: 10000
+
+# Number of problems a candidate is evaluated on (cost of evaluating it).
+# null = the number of recorded traces used for replay.
+eval_samples_per_candidate: null
+
+# Reject if the optimistic projected saving is below this fraction (null = no rule).
+min_relative_savings: 0.05
+
+# Accuracy floor = baseline accuracy - margin. Keep equal to configs/discovery.yaml.
+accuracy_margin: 0.02
+wilson_z: 1.96               # 95% Wilson interval on the replayed accuracy
+
+# What to do when no traces exist for a candidate's reasoning mode.
+on_unavailable: pass
+
+# Splits whose traces may be replayed. The locked holdout is always refused.
+allowed_splits: [search]
+
+# Constants for FLOPs = 2*N*T + L*d*T^2 (Qwen3-0.6B, computed from its HF config).
+model:
+  name: Qwen/Qwen3-0.6B
+  n_params: 440467456        # non-embedding parameters
+  n_layers: 28
+  d_attn: 2048               # 16 attention heads x head_dim 128
+
+replay:
+  early_exit_window: 16        # tokens in the sliding confidence window
+  early_exit_min_tokens: 32    # never exit before this many tokens
+  early_exit_answer_overhead: 24  # tokens to emit the answer after exiting
+  verification_tokens_per_step: 128
