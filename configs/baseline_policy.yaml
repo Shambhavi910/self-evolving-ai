@@ -1,0 +1,49 @@
+# Shared policy contract for all project modules
+
+policy_version: 1
+model_id: "Qwen/Qwen3-0.6B"
+seed: 42
+active_profile: "default"
+
+profiles:
+  default:
+    reasoning_mode: "default"
+    max_new_tokens: 512
+    early_exit_threshold: null
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    verification_steps: 0
+    prompt_scaffold:
+      system_template: "baseline_system"
+      task_template: "benchmark_question"
+      reasoning_hook: "native_thinking"
+      verification_hook: "disabled"
+
+  low_budget:
+    reasoning_mode: "no_think"
+    max_new_tokens: 256
+    early_exit_threshold: null
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    verification_steps: 0
+    prompt_scaffold:
+      system_template: "baseline_system"
+      task_template: "benchmark_question"
+      reasoning_hook: "no_think"
+      verification_hook: "disabled"
+
+  high_budget:
+    reasoning_mode: "long_cot"
+    max_new_tokens: 1024
+    early_exit_threshold: null
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    verification_steps: 0
+    prompt_scaffold:
+      system_template: "baseline_system"
+      task_template: "benchmark_question"
+      reasoning_hook: "long_cot"
+      verification_hook: "disabled"
