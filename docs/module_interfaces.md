@@ -7,6 +7,15 @@
 - Communication: Structured Python objects / JSON
 - All experiment records must be versioned.
 
+## 8.1 Task and Resource Profiler
+
+Call `src.task_profiler.profile_task(task, compute_budget=...)`. The task can
+contain `id`, `dataset`, and `text` or `prompt`. The output includes
+`task_difficulty` (`easy`, `medium`, or `hard`) and `compute_budget`
+(`low`, `medium`, or `high`) for the Adaptive Compute Controller.
+The versioned profile also records task features, resource limits, performance
+requirements, and optional baseline measurements. See [the profiler guide](task_profiler.md).
+
 ## 2. Self-Analysis Engine
 
 ### Inputs
